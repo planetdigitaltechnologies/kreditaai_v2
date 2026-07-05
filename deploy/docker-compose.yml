@@ -1,0 +1,34 @@
+version: '3.9'
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: kreditaai_prod
+      POSTGRES_USER: kreditaai
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-KreditaAI2026!}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U kreditaai"]
+      interval: 10s; retries: 5
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENV: production
+      DB_TYPE: postgresql
+      DB_URL: postgresql://kreditaai:${DB_PASSWORD:-KreditaAI2026!}@db:5432/kreditaai_prod
+      SECRET_KEY: ${SECRET_KEY}
+    ports: ["8000:8000"]
+    volumes:
+      - uploads_data:/app/uploads
+      - logs_data:/app/logs
+volumes:
+  postgres_data:
+  uploads_data:
+  logs_data:

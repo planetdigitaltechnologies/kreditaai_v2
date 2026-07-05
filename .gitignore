@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+config/.env
+*.db-shm
+*.db-wal
+database/kreditaai.db
+uploads/*
+!uploads/.gitkeep
+logs/*
+!logs/.gitkeep
+node_modules/
+.DS_Store

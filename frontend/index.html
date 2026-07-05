@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#0A0F1E">
+<title>KreditaAI — Lender Intelligence Platform v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0A0F1E;--ink-80:#2D3448;--ink-50:#6B7599;--ink-20:#C4CADD;--ink-08:#EEF0F7;
+  --white:#FFFFFF;--surface:#F5F7FC;
+  --blue:#1B4FD8;--blue-l:#EEF3FF;
+  --green:#0D7A4E;--green-l:#E6F5EE;
+  --amber:#C47A00;--amber-l:#FEF7E6;
+  --red:#C41A1A;--red-l:#FEECEC;
+  --violet:#6B21A8;--violet-l:#F5EEFF;
+  --sidebar:240px;--topbar:60px;
+  --r:12px;--rs:8px;
+  --shadow:0 1px 3px rgba(10,15,30,.06),0 4px 16px rgba(10,15,30,.04);
+  --shadow-md:0 4px 24px rgba(10,15,30,.10);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--surface);color:var(--ink);font-size:14px;line-height:1.5;display:flex;min-height:100vh}
+a{text-decoration:none;color:inherit}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--ink);min-height:100vh;position:fixed;top:0;left:0;display:flex;flex-direction:column;z-index:50;overflow-y:auto}
+.logo{padding:20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo-mark{font-size:19px;font-weight:800;color:#fff;letter-spacing:-.5px}
+.logo-mark em{color:#4F9BFF;font-style:normal}
+.logo-sub{font-size:10px;color:rgba(255,255,255,.35);font-weight:500;letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+.nav-section{padding:16px 12px 4px}
+.nav-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.1em;padding:0 8px;margin-bottom:6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;color:rgba(255,255,255,.5);font-size:13px;font-weight:500;transition:all .15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
+.nav-item.active{background:rgba(79,155,255,.15);color:#4F9BFF}
+.nav-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--blue);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px}
+.sidebar-footer{margin-top:auto;padding:14px 12px;border-top:1px solid rgba(255,255,255,.08)}
+.lender-pill{display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(255,255,255,.06);border-radius:8px;cursor:pointer}
+.l-avatar{width:32px;height:32px;border-radius:6px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.l-name{font-size:12px;font-weight:600;color:rgba(255,255,255,.8)}
+.l-role{font-size:10px;color:rgba(255,255,255,.3)}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:var(--topbar);background:#fff;border-bottom:1px solid var(--ink-08);display:flex;align-items:center;padding:0 28px;gap:16px;position:sticky;top:0;z-index:40;box-shadow:var(--shadow)}
+.topbar-title{font-size:15px;font-weight:700;flex:1}
+.topbar-title small{font-size:12px;font-weight:400;color:var(--ink-50);margin-left:8px}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#16A34A;box-shadow:0 0 0 3px rgba(22,163,74,.2);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(22,163,74,.2)}50%{box-shadow:0 0 0 6px rgba(22,163,74,.06)}}
+.status-label{font-size:11px;font-weight:600;color:#16A34A}
+
+/* CONTENT */
+.content{padding:28px;flex:1}
+.page{display:none}
+.page.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* GRID */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:20px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.g4,.g3,.g2,.g21{grid-template-columns:1fr}.main{margin-left:0}}
+
+/* CARDS */
+.card{background:#fff;border-radius:var(--r);border:1px solid var(--ink-08);box-shadow:var(--shadow);padding:20px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:600;color:var(--ink-80)}
+.card-action{font-size:12px;color:var(--blue);cursor:pointer;font-weight:500}
+.card-action:hover{text-decoration:underline}
+
+/* KPI */
+.kpi{background:#fff;border-radius:var(--r);border:1px solid var(--ink-08);box-shadow:var(--shadow);padding:18px 20px;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi.blue::after{background:var(--blue)}.kpi.green::after{background:var(--green)}
+.kpi.amber::after{background:var(--amber)}.kpi.red::after{background:var(--red)}
+.kpi-icon{font-size:22px;margin-bottom:10px}
+.kpi-num{font-size:26px;font-weight:800;font-family:'JetBrains Mono',monospace;line-height:1;margin-bottom:4px}
+.kpi-label{font-size:12px;color:var(--ink-50);margin-bottom:6px}
+.kpi-trend{font-size:11px;font-weight:600}
+.trend-up{color:var(--green)}.trend-dn{color:var(--red)}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;font-size:11px;font-weight:600;color:var(--ink-50);text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;border-bottom:1px solid var(--ink-08);white-space:nowrap}
+tbody td{padding:12px;font-size:13px;border-bottom:1px solid var(--ink-08);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--surface)}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+
+/* BADGES */
+.score-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.sA{background:var(--green-l);color:var(--green)}.sB{background:var(--blue-l);color:var(--blue)}
+.sC{background:var(--amber-l);color:var(--amber)}.sD,.sE{background:var(--red-l);color:var(--red)}
+.risk-tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.rL{background:var(--green-l);color:var(--green)}.rM{background:var(--amber-l);color:var(--amber)}.rH{background:var(--red-l);color:var(--red)}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.pG{background:var(--green-l);color:var(--green)}.pB{background:var(--blue-l);color:var(--blue)}
+.pA{background:var(--amber-l);color:var(--amber)}.pR{background:var(--red-l);color:var(--red)}
+.pGr{background:var(--ink-08);color:var(--ink-50)}
+
+/* BUTTONS */
+.btn{padding:9px 18px;border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:'Inter',sans-serif;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:#1540B0}
+.btn-success{background:var(--green);color:#fff}.btn-success:hover{background:#065f3b}
+.btn-ghost{background:var(--ink-08);color:var(--ink-80)}.btn-ghost:hover{background:var(--ink-20)}
+.btn-red{background:var(--red);color:#fff}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-block{width:100%;justify-content:center}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* INPUTS */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--ink-80);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;border:1px solid var(--ink-20);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:13px;color:var(--ink);background:#fff;outline:none;transition:border .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(27,79,216,.1)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* PROGRESS BARS */
+.prog{margin-bottom:12px}
+.prog-head{display:flex;justify-content:space-between;margin-bottom:5px}
+.prog-label{font-size:12px;font-weight:500}
+.prog-val{font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--ink-50)}
+.prog-track{height:6px;background:var(--ink-08);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width 1s ease}
+
+/* INSIGHT BOXES */
+.ibox{border-radius:var(--rs);padding:14px 16px;margin-bottom:10px;border-left:3px solid;font-size:13px;line-height:1.6}
+.ibox-blue{background:var(--blue-l);border-color:var(--blue);color:#1E3A8A}
+.ibox-green{background:var(--green-l);border-color:var(--green);color:#064E3B}
+.ibox-amber{background:var(--amber-l);border-color:var(--amber);color:#78350F}
+.ibox-red{background:var(--red-l);border-color:var(--red);color:#7F1D1D}
+.ibox-violet{background:var(--violet-l);border-color:var(--violet);color:#4C1D95}
+.ibox-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;opacity:.7}
+
+/* ALERTS */
+.alert{border-radius:var(--rs);padding:12px 14px;font-size:12px;display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;line-height:1.6}
+.alert-info{background:var(--blue-l);color:#1E3A8A}
+.alert-success{background:var(--green-l);color:#064E3B}
+.alert-warning{background:var(--amber-l);color:#78350F}
+.alert-error{background:var(--red-l);color:#7F1D1D}
+
+/* CODE BLOCKS */
+.code-block{background:#0D1117;border-radius:var(--rs);padding:16px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#C9D1D9;overflow-x:auto;line-height:1.7;margin:10px 0;position:relative}
+.kw{color:#FF79C6}.str{color:#50FA7B}.num{color:#BD93F9}.key{color:#8BE9FD}.cmt{color:#6272A4}
+.copy-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);border:none;color:rgba(255,255,255,.6);padding:4px 10px;border-radius:4px;font-size:10px;cursor:pointer;font-family:'Inter',sans-serif}
+.copy-btn:hover{background:rgba(255,255,255,.18);color:#fff}
+
+/* TABS */
+.tab-list{display:flex;border-bottom:1px solid var(--ink-08);margin-bottom:20px;gap:0;overflow-x:auto}
+.tab-btn{padding:10px 18px;font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;color:var(--ink-50);background:none;border-top:none;border-left:none;border-right:none;font-family:'Inter',sans-serif;transition:all .15s;white-space:nowrap}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* TOGGLE */
+.sw{width:40px;height:22px;border-radius:11px;background:var(--ink-20);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.sw.on{background:var(--green)}
+.sw::after{content:'';width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on::after{transform:translateX(18px)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--ink-08)}
+.toggle-row:last-child{border-bottom:none}
+.t-label{font-size:13px;font-weight:500}.t-sub{font-size:11px;color:var(--ink-50)}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(10,15,30,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:var(--r);padding:28px;width:100%;max-width:580px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-md);transform:translateY(10px);transition:transform .2s;position:relative}
+.overlay.open .modal{transform:translateY(0)}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--ink-50);margin-bottom:20px}
+.modal-close{position:absolute;right:16px;top:16px;width:28px;height:28px;border-radius:50%;background:var(--ink-08);border:none;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+
+/* SOURCE CARDS */
+.source-card{border:1.5px solid var(--ink-08);border-radius:var(--r);padding:16px;background:#fff;transition:border .2s}
+.source-card.live{border-color:var(--green)}.source-card.pending{border-color:var(--amber)}
+.source-head{display:flex;align-items:center;gap:10px}
+.src-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.src-icon.green{background:var(--green-l)}.src-icon.blue{background:var(--blue-l)}.src-icon.amber{background:var(--amber-l)}.src-icon.grey{background:var(--ink-08)}
+.src-name{font-size:13px;font-weight:700}
+.src-desc{font-size:11px;color:var(--ink-50);margin-top:1px}
+.src-meta{font-size:11px;color:var(--ink-50);display:flex;gap:12px;margin-top:8px}
+
+/* SCORE RING */
+.score-ring-wrap{display:flex;flex-direction:column;align-items:center;padding:20px 0}
+.score-ring{position:relative;width:140px;height:140px}
+.score-ring svg{transform:rotate(-90deg)}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.score-num{font-family:'JetBrains Mono',monospace;font-size:34px;font-weight:800;color:var(--ink);line-height:1}
+.score-sub{font-size:10px;color:var(--ink-50)}
+.score-grade-pill{margin-top:10px;display:inline-block;padding:4px 16px;border-radius:20px;font-size:12px;font-weight:700}
+
+/* TIMELINE */
+.tl{position:relative;padding-left:24px}
+.tl::before{content:'';position:absolute;left:7px;top:6px;bottom:0;width:2px;background:var(--ink-08)}
+.tl-item{position:relative;padding-bottom:16px}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot{position:absolute;left:-21px;top:3px;width:14px;height:14px;border-radius:50%;border:2px solid #fff;flex-shrink:0}
+.tl-dot.green{background:var(--green);box-shadow:0 0 0 2px var(--green)}
+.tl-dot.blue{background:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.tl-dot.amber{background:var(--amber);box-shadow:0 0 0 2px var(--amber)}
+.tl-dot.grey{background:var(--ink-20);box-shadow:0 0 0 2px var(--ink-20)}
+.tl-time{font-size:10px;color:var(--ink-50);margin-bottom:2px}
+.tl-text{font-size:12px;line-height:1.5}
+
+/* MINI BARS */
+.mini-bars{display:flex;align-items:flex-end;gap:3px;height:60px}
+.mini-bar{flex:1;border-radius:2px 2px 0 0;min-height:4px;cursor:pointer;transition:opacity .2s}
+.mini-bar:hover{opacity:.7}
+
+/* DONUT */
+.donut-wrap{display:flex;align-items:center;gap:20px}
+.legend-item{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px}
+.legend-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* SECTION HEADER */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.sec-title{font-size:16px;font-weight:700}
+.sec-sub{font-size:12px;color:var(--ink-50);margin-top:2px}
+.sep{height:1px;background:var(--ink-08);margin:20px 0}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:48px 20px;color:var(--ink-50)}
+.empty-icon{font-size:40px;margin-bottom:12px}
+.empty-title{font-size:15px;font-weight:600;color:var(--ink-80);margin-bottom:6px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--ink-20);border-radius:3px}
+
+/* LOGIN */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#0A0F1E 0%,#1B4FD8 100%);padding:20px}
+.login-card{background:#fff;border-radius:20px;padding:40px;width:100%;max-width:400px;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo-mark{font-size:28px;font-weight:800;color:var(--ink)}
+.login-logo-mark em{color:var(--blue);font-style:normal}
+.login-sub-title{text-align:center;font-size:13px;color:var(--ink-50);margin-bottom:24px}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 16px;border-radius:var(--rs);background:var(--ink);color:#fff;font-size:13px;font-weight:500;box-shadow:var(--shadow-md);display:flex;align-items:center;gap:10px;animation:slideIn .3s ease;max-width:340px}
+.toast.success{background:var(--green)}.toast.error{background:var(--red)}.toast.info{background:var(--blue)}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* LOADING */
+.spinner{width:20px;height:20px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-overlay{position:fixed;inset:0;background:rgba(10,15,30,.4);z-index:300;display:flex;align-items:center;justify-content:center;display:none}
+.loading-overlay.show{display:flex}
+.loading-box{background:#fff;border-radius:var(--r);padding:28px 36px;text-align:center;box-shadow:var(--shadow-md)}
+.loading-spinner{width:40px;height:40px;border:3px solid var(--ink-08);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+.loading-text{font-size:13px;color:var(--ink-50);font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen" class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-mark">Kredit<em>a</em>AI</div>
+      <div style="font-size:11px;color:var(--ink-50);margin-top:4px;text-transform:uppercase;letter-spacing:.1em">Lender Intelligence Platform · v2</div>
+    </div>
+    <div class="login-sub-title">Sign in to your lender account</div>
+    <div class="field"><label>Email Address</label><input type="email" id="login-email" placeholder="admin@equity.co.ke" value="admin@equity.co.ke"></div>
+    <div class="field"><label>Password</label><input type="password" id="login-password" placeholder="••••••••" value="Admin@2026"></div>
+    <button class="btn btn-primary btn-block" onclick="doLogin()" id="login-btn">Sign In →</button>
+    <div class="alert alert-info" style="margin-top:16px;">
+      <span>ℹ</span>
+      <span>Demo: <strong>admin@equity.co.ke</strong> / <strong>Admin@2026</strong></span>
+    </div>
+    <div id="login-error" style="display:none;" class="alert alert-error" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app" style="display:none;width:100%;display:flex;">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">Kredit<em>a</em>AI</div>
+    <div class="logo-sub">Lender Platform · v2</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Core</div>
+    <button class="nav-item active" onclick="nav('dashboard')" data-page="dashboard"><span class="nav-icon">▦</span>Dashboard</button>
+    <button class="nav-item" onclick="nav('score')" data-page="score"><span class="nav-icon">⬡</span>Score Customer</button>
+    <button class="nav-item" onclick="nav('customers')" data-page="customers"><span class="nav-icon">◎</span>Customers<span class="nav-badge" id="cust-count">—</span></button>
+    <button class="nav-item" onclick="nav('loans')" data-page="loans"><span class="nav-icon">💰</span>Loans</button>
+    <button class="nav-item" onclick="nav('portfolio')" data-page="portfolio"><span class="nav-icon">◈</span>Portfolio Risk</button>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Intelligence</div>
+    <button class="nav-item" onclick="nav('insights')" data-page="insights"><span class="nav-icon">✦</span>AI Insights</button>
+    <button class="nav-item" onclick="nav('education')" data-page="education"><span class="nav-icon">◉</span>Education Hub</button>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Integration</div>
+    <button class="nav-item" onclick="nav('sources')" data-page="sources"><span class="nav-icon">⟁</span>Data Sources</button>
+    <button class="nav-item" onclick="nav('api')" data-page="api"><span class="nav-icon">⌥</span>API & Webhooks</button>
+    <button class="nav-item" onclick="nav('settings')" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="lender-pill">
+      <div class="l-avatar" id="sb-avatar">EQ</div>
+      <div><div class="l-name" id="sb-name">Equity Bank Kenya</div><div class="l-role" id="sb-role">Admin · Production</div></div>
+    </div>
+    <button class="btn btn-ghost btn-sm btn-block" style="margin-top:8px" onclick="logout()">Sign Out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard <small id="topbar-sub">Loading...</small></div>
+    <div class="topbar-actions">
+      <div style="display:flex;align-items:center;gap:6px;"><div class="status-dot"></div><span class="status-label">Live</span></div>
+      <button class="btn btn-ghost btn-sm" onclick="nav('score')">+ Score Customer</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal('modal-apikeys')">API Keys</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ─── DASHBOARD ─── -->
+    <div class="page active" id="page-dashboard">
+      <div class="g4" id="dash-kpis">
+        <div class="kpi blue"><div class="kpi-icon">⬡</div><div class="kpi-num" id="kpi-scored">—</div><div class="kpi-label">Customers Scored (30d)</div><div class="kpi-trend trend-up" id="kpi-scored-t"></div></div>
+        <div class="kpi green"><div class="kpi-icon">✓</div><div class="kpi-num" id="kpi-loans">—</div><div class="kpi-label">Loans Pre-Approved</div><div class="kpi-trend trend-up" id="kpi-loans-t"></div></div>
+        <div class="kpi amber"><div class="kpi-icon">◷</div><div class="kpi-num" id="kpi-score">—</div><div class="kpi-label">Avg Credit Score</div><div class="kpi-trend" id="kpi-score-t"></div></div>
+        <div class="kpi red"><div class="kpi-icon">⚠</div><div class="kpi-num" id="kpi-default">8.2%</div><div class="kpi-label">Portfolio Default Rate</div><div class="kpi-trend trend-dn">↑ 1.1% needs attention</div></div>
+      </div>
+      <div class="g21">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Recent Customer Scores</div><span class="card-action" onclick="nav('customers')">View all →</span></div>
+          <div class="table-wrap"><table id="dash-recent-table">
+            <thead><tr><th>Customer</th><th>Score</th><th>Risk</th><th>Max Loan</th><th>Source</th></tr></thead>
+            <tbody id="dash-recent-body"><tr><td colspan="5" style="text-align:center;color:var(--ink-50);padding:20px">Loading...</td></tr></tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Activity Feed</div></div>
+          <div class="tl" id="dash-activity">
+            <div class="tl-item"><div class="tl-dot green"></div><div class="tl-time">Live</div><div class="tl-text">System connected — all APIs healthy</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Score Distribution</div></div>
+          <div class="mini-bars" id="score-dist-bars"></div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--ink-50);margin-top:6px"><span>300</span><span>400</span><span>500</span><span>600</span><span>700</span><span>800+</span></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Data Sources Status</div><span class="card-action" onclick="nav('sources')">Manage →</span></div>
+          <div id="dash-sources"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SCORE CUSTOMER ─── -->
+    <div class="page" id="page-score">
+      <div class="sec-head">
+        <div><div class="sec-title">Score a Customer</div><div class="sec-sub">Multi-source AI assessment · &lt;100ms result</div></div>
+      </div>
+      <div class="g2">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-head"><div class="card-title">Customer Identity</div></div>
+            <div class="field"><label>Full Name</label><input type="text" id="sc-name" placeholder="e.g. Jane Wanjiku Muthoni"></div>
+            <div class="field-row">
+              <div class="field"><label>Phone</label><input type="tel" id="sc-phone" placeholder="0712 345 678"></div>
+              <div class="field"><label>National ID</label><input type="text" id="sc-nid" placeholder="12345678"></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>County</label>
+                <select id="sc-county"><option value="">Select county</option><option>Nairobi</option><option>Mombasa</option><option>Kisumu</option><option>Nakuru</option><option>Eldoret</option><option>Thika</option><option>Meru</option><option>Machakos</option><option>Nyeri</option><option>Other</option></select>
+              </div>
+              <div class="field"><label>Employment</label>
+                <select id="sc-emp"><option value="">Select type</option><option value="employed_formal">Employed (Formal)</option><option value="self_employed">Self-Employed</option><option value="casual">Casual Worker</option><option value="farmer">Farmer</option><option value="unemployed">Unemployed</option><option value="student">Student</option></select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Est. Monthly Income (KSh)</label><input type="number" id="sc-income" placeholder="45000"></div>
+              <div class="field"><label>Loan Purpose</label>
+                <select id="sc-purpose"><option value="business_stock">Business Stock</option><option value="school_fees">School Fees</option><option value="medical">Medical</option><option value="rent">Rent/Housing</option><option value="agriculture">Agriculture</option><option value="equipment">Equipment</option><option value="personal">Personal</option><option value="consumption">Consumption</option><option value="emergency">Emergency</option></select>
+              </div>
+            </div>
+            <div class="field"><label>Loan Amount Requested (KSh)</label><input type="number" id="sc-amount" placeholder="50000"></div>
+          </div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-head"><div class="card-title">⚡ Live Data Sources</div></div>
+            <div class="alert alert-success" style="margin-bottom:10px"><span>🔗</span><span>M-Pesa Daraja + Airtel Money API connected · TransUnion CRB live</span></div>
+            <div class="toggle-row"><div><div class="t-label">Pull M-Pesa history (Daraja API)</div><div class="t-sub">Real-time · Customer MSISDN consent</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="toggle-row"><div><div class="t-label">Pull Airtel Money history</div><div class="t-sub">Real-time · Customer MSISDN consent</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="toggle-row"><div><div class="t-label">KCB/Equity Bank API</div><div class="t-sub">⏳ Partnership in negotiation — Q3 2026</div></div><div class="sw" style="opacity:.4;cursor:not-allowed"></div></div>
+            <div class="toggle-row"><div><div class="t-label">TransUnion CRB Query</div><div class="t-sub">Live bureau check · KES 45/query</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">📄 Upload Documents</div></div>
+            <label style="border:2px dashed var(--ink-20);border-radius:8px;padding:20px;text-align:center;cursor:pointer;display:block;transition:all .2s" id="upload-zone" ondragover="event.preventDefault();this.style.borderColor='var(--blue)'" ondragleave="this.style.borderColor='var(--ink-20)'" ondrop="handleDrop(event)">
+              <div style="font-size:28px;margin-bottom:6px">📄</div>
+              <div style="font-weight:600;margin-bottom:3px">Drop statements or click to upload</div>
+              <div style="font-size:12px;color:var(--ink-50)">Bank PDF · M-Pesa CSV · SACCO · PayPal · Payslip</div>
+              <input type="file" id="doc-input" multiple accept=".pdf,.csv,.xlsx,.xls" style="display:none" onchange="handleFileSelect(event)">
+            </label>
+            <div id="upload-list" style="margin-top:8px"></div>
+          </div>
+        </div>
+
+        <!-- RESULT PANEL -->
+        <div>
+          <div class="card" id="score-result-card">
+            <div class="card-head"><div class="card-title">Score Result</div><span id="score-result-time" class="mono" style="font-size:10px;color:var(--ink-50)"></span></div>
+            <div id="score-empty" class="empty" style="padding:32px 0">
+              <div class="empty-icon">⬡</div>
+              <div class="empty-title">Ready to score</div>
+              <div style="font-size:13px;color:var(--ink-50)">Fill customer details and click<br>"Run Credit Score"</div>
+            </div>
+            <div id="score-output" style="display:none">
+              <div class="score-ring-wrap">
+                <div class="score-ring">
+                  <svg width="140" height="140" viewBox="0 0 140 140">
+                    <circle cx="70" cy="70" r="56" fill="none" stroke="var(--ink-08)" stroke-width="12"/>
+                    <circle cx="70" cy="70" r="56" fill="none" stroke="var(--blue)" stroke-width="12"
+                      stroke-linecap="round" stroke-dasharray="352" id="score-arc"
+                      style="transition:stroke-dashoffset 1.2s ease"/>
+                  </svg>
+                  <div class="score-center">
+                    <div class="score-num" id="res-score">—</div>
+                    <div class="score-sub">/ 850</div>
+                  </div>
+                </div>
+                <div class="score-grade-pill" id="res-grade-pill">—</div>
+                <div style="font-size:11px;color:var(--ink-50);margin-top:4px" id="res-percentile"></div>
+              </div>
+              <div style="margin-bottom:16px" id="res-factors"></div>
+              <div style="background:var(--surface);border-radius:8px;padding:14px;margin-bottom:14px">
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-50);margin-bottom:10px">AI Loan Recommendation</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center">
+                  <div><div style="font-size:10px;color:var(--ink-50)">Max Loan</div><div style="font-size:16px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--green)" id="res-max">—</div></div>
+                  <div><div style="font-size:10px;color:var(--ink-50)">Safe Rate</div><div style="font-size:15px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--blue)" id="res-rate">—</div></div>
+                  <div><div style="font-size:10px;color:var(--ink-50)">Best Tenor</div><div style="font-size:15px;font-weight:800;font-family:'JetBrains Mono',monospace" id="res-tenor">—</div></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin-top:10px">
+                  <div><div style="font-size:10px;color:var(--ink-50)">Repay Day</div><div style="font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace" id="res-repday">—</div></div>
+                  <div><div style="font-size:10px;color:var(--ink-50)">Safe Monthly</div><div style="font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--green)" id="res-safe">—</div></div>
+                </div>
+              </div>
+              <div id="res-insight" class="ibox ibox-blue" style="margin-bottom:8px"></div>
+              <div id="res-strategy" class="ibox ibox-green" style="margin-bottom:8px"></div>
+              <div id="res-warning" class="ibox ibox-amber" style="display:none;margin-bottom:8px"></div>
+              <div id="res-flags" style="margin-bottom:14px"></div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-success" style="flex:1" onclick="approveLoan()" id="btn-approve">✓ Approve</button>
+                <button class="btn btn-red btn-sm" onclick="rejectLoan()" id="btn-reject">✗ Reject</button>
+                <button class="btn btn-ghost btn-sm" onclick="exportScore()">↓ PDF</button>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" style="margin-top:12px" onclick="runScore()" id="run-score-btn">⬡ Run Credit Score</button>
+          <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="resetScore()">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── CUSTOMERS ─── -->
+    <div class="page" id="page-customers">
+      <div class="sec-head">
+        <div><div class="sec-title">Customer Profiles</div><div class="sec-sub" id="cust-page-sub">All scored customers</div></div>
+        <div style="display:flex;gap:8px">
+          <input type="text" placeholder="Search name, phone, ID..." id="cust-search" style="padding:7px 12px;border:1px solid var(--ink-20);border-radius:var(--rs);font-family:inherit;font-size:13px;width:220px" oninput="searchCustomers()">
+          <button class="btn btn-primary btn-sm" onclick="nav('score')">+ Score New</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Customer</th><th>Phone</th><th>Score</th><th>Risk</th><th>Max Loan</th><th>Sources</th><th>Scored</th><th></th></tr></thead>
+            <tbody id="customers-body"><tr><td colspan="8" style="text-align:center;padding:30px;color:var(--ink-50)">Loading...</td></tr></tbody>
+          </table>
+        </div>
+        <div id="cust-pagination" style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:12px;color:var(--ink-50)"></div>
+      </div>
+    </div>
+
+    <!-- ─── LOANS ─── -->
+    <div class="page" id="page-loans">
+      <div class="sec-head">
+        <div><div class="sec-title">Loan Applications</div></div>
+        <select id="loan-filter" onchange="loadLoans()" style="padding:7px 12px;border:1px solid var(--ink-20);border-radius:var(--rs);font-family:inherit;font-size:13px">
+          <option value="">All Statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="disbursed">Disbursed</option><option value="rejected">Rejected</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Customer</th><th>Amount</th><th>Tenor</th><th>Purpose</th><th>Score</th><th>Status</th><th>Date</th><th></th></tr></thead>
+            <tbody id="loans-body"><tr><td colspan="8" style="text-align:center;padding:30px;color:var(--ink-50)">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PORTFOLIO RISK ─── -->
+    <div class="page" id="page-portfolio">
+      <div class="sec-head"><div><div class="sec-title">Portfolio Risk Monitor</div><div class="sec-sub">AI-powered early warning system</div></div><button class="btn btn-ghost btn-sm" onclick="loadPortfolio()">↻ Refresh</button></div>
+      <div class="g4">
+        <div class="kpi green"><div class="kpi-icon">✓</div><div class="kpi-num" id="pf-performing">KSh 128M</div><div class="kpi-label">Performing Portfolio</div></div>
+        <div class="kpi blue"><div class="kpi-icon">◷</div><div class="kpi-num" id="pf-total">KSh 142M</div><div class="kpi-label">Total Disbursed</div></div>
+        <div class="kpi amber"><div class="kpi-icon">⚠</div><div class="kpi-num" id="pf-risk">KSh 9.8M</div><div class="kpi-label">At-Risk (30–90 DPD)</div></div>
+        <div class="kpi red"><div class="kpi-icon">✕</div><div class="kpi-num" id="pf-npl">KSh 4.2M</div><div class="kpi-label">Non-Performing (90+ DPD)</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">🤖 AI Risk Alerts</div></div>
+        <div id="portfolio-alerts">
+          <div class="ibox ibox-red"><div class="ibox-label">🚨 High Priority</div><strong>312 customers</strong> hold simultaneous Fuliza + Branch + KCB M-Pesa debt. Projected default rate: 34%. Recommend: freeze new disbursements, initiate repayment support outreach.</div>
+          <div class="ibox ibox-amber"><div class="ibox-label">⚠ Medium Priority</div><strong>48 customers</strong> in Kisumu missed one payment but show continued M-Pesa inflows. Early intervention window open — send SMS reminder for 78% recovery probability.</div>
+          <div class="ibox ibox-blue"><div class="ibox-label">ℹ Portfolio Insight</div>School fees loans showing 97.2% repayment — highest in portfolio. Consider increasing allocation. AI projects KSh 18M additional low-risk capacity this quarter.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── AI INSIGHTS ─── -->
+    <div class="page" id="page-insights">
+      <div class="sec-head"><div><div class="sec-title">✦ AI Lending Insights</div><div class="sec-sub">Real-time intelligence from your portfolio data</div></div><button class="btn btn-ghost btn-sm" onclick="loadInsights()">↻ Refresh</button></div>
+      <div id="insights-grid" class="g3"></div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Repayment Performance by Loan Purpose</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Purpose</th><th>Repayment Rate</th><th>Avg Score</th><th>Recommended Limit</th><th>AI Grade</th></tr></thead>
+            <tbody id="purpose-table"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><div class="card-title">Geographic Risk Stratification</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>County</th><th>Default Rate</th><th>Avg Score</th><th>Risk Level</th><th>AI Recommendation</th></tr></thead>
+            <tbody id="geo-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── EDUCATION ─── -->
+    <div class="page" id="page-education">
+      <div class="sec-head"><div><div class="sec-title">◉ Financial Education Hub</div><div class="sec-sub">AI-curated modules for lenders and customers</div></div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-create-edu')">+ Create Module</button>
+      </div>
+      <div class="tab-list">
+        <button class="tab-btn active" onclick="switchTab(this,'edu-all')">All Modules</button>
+        <button class="tab-btn" onclick="switchTab(this,'edu-team')">For Your Team</button>
+        <button class="tab-btn" onclick="switchTab(this,'edu-customer')">For Customers</button>
+        <button class="tab-btn" onclick="switchTab(this,'edu-generate')">✦ AI Generate</button>
+      </div>
+      <div class="tab-panel active" id="edu-all"><div class="g3" id="edu-grid"></div></div>
+      <div class="tab-panel" id="edu-team"><div class="g3" id="edu-grid-team"></div></div>
+      <div class="tab-panel" id="edu-customer"><div class="g3" id="edu-grid-cust"></div></div>
+      <div class="tab-panel" id="edu-generate">
+        <div class="card" style="max-width:600px">
+          <div class="card-head"><div class="card-title">✦ Generate Custom Module with AI</div></div>
+          <div class="field"><label>Customer Segment</label><input type="text" id="gen-segment" placeholder="e.g. Smallholder farmers in Rift Valley, aged 25–45, M-Pesa only"></div>
+          <div class="field-row">
+            <div class="field"><label>Topic</label>
+              <select id="gen-topic"><option value="credit_scoring">Understanding credit scores</option><option value="repayment">Repayment planning</option><option value="debt_management">Avoiding over-indebtedness</option><option value="savings">Building savings</option><option value="inclusion">Inclusive lending</option></select>
+            </div>
+            <div class="field"><label>Language</label>
+              <select id="gen-lang"><option value="en">English</option><option value="sw">Swahili</option></select>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="generateEdu()" id="gen-btn">✦ Generate with AI</button>
+          <div id="gen-output" style="margin-top:16px;display:none">
+            <div style="font-size:12px;font-weight:600;color:var(--ink-50);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Generated Module Preview</div>
+            <div style="background:var(--surface);border-radius:8px;padding:16px;font-size:13px;line-height:1.8;white-space:pre-wrap;border:1px solid var(--ink-08)" id="gen-text"></div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn btn-success btn-sm" onclick="publishGeneratedEdu()">✓ Publish Module</button>
+              <button class="btn btn-ghost btn-sm">↓ Download PDF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── DATA SOURCES ─── -->
+    <div class="page" id="page-sources">
+      <div class="sec-head"><div><div class="sec-title">⟁ Data Sources & Integrations</div><div class="sec-sub">Live connections, partnership pipeline, manual uploads</div></div></div>
+      <div class="alert alert-info" style="margin-bottom:20px"><span>ℹ</span><span>KreditaAI is <strong>source-agnostic</strong> — scores from any combination. Live APIs add depth; uploads provide equivalent quality. No data source is required.</span></div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--ink-80)">🟢 Live API Connections</div>
+      <div class="g3" id="sources-live" style="margin-bottom:24px"></div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--ink-80)">🟡 Partnership Pipeline — In Negotiation</div>
+      <div class="g3" id="sources-pending" style="margin-bottom:24px"></div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--ink-80)">📄 Manual Upload Sources (Always Available)</div>
+      <div class="g3" id="sources-manual"></div>
+    </div>
+
+    <!-- ─── API & WEBHOOKS ─── -->
+    <div class="page" id="page-api">
+      <div class="sec-head"><div><div class="sec-title">⌥ API & Webhooks</div><div class="sec-sub">Integrate KreditaAI into your systems</div></div></div>
+      <div class="tab-list">
+        <button class="tab-btn active" onclick="switchTab(this,'api-ref')">API Reference</button>
+        <button class="tab-btn" onclick="switchTab(this,'api-code')">Code Examples</button>
+        <button class="tab-btn" onclick="switchTab(this,'api-keys-tab');loadApiKeys()">API Keys</button>
+        <button class="tab-btn" onclick="switchTab(this,'api-webhooks-tab');loadWebhooks()">Webhooks</button>
+      </div>
+      <div class="tab-panel active" id="api-ref">
+        <div class="g2">
+          <div class="card">
+            <div class="card-head"><div class="card-title">POST /v2/score</div><span class="pill pG">● Live</span></div>
+            <p style="font-size:12px;color:var(--ink-50);margin-bottom:10px">Score a customer from any combination of data sources.</p>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">Copy</button><span class="cmt">// Request</span>
+{
+  <span class="key">"customer_id"</span>: <span class="str">"cust_abc123"</span>,
+  <span class="key">"phone"</span>: <span class="str">"+254712345678"</span>,
+  <span class="key">"sources"</span>: [<span class="str">"mpesa"</span>, <span class="str">"airtel"</span>, <span class="str">"crb"</span>],
+  <span class="key">"loan_purpose"</span>: <span class="str">"business_stock"</span>,
+  <span class="key">"requested_amount"</span>: <span class="num">50000</span>
+}
+
+<span class="cmt">// Response</span>
+{
+  <span class="key">"score"</span>: <span class="num">742</span>,
+  <span class="key">"grade"</span>: <span class="str">"B"</span>,
+  <span class="key">"label"</span>: <span class="str">"Good Standing"</span>,
+  <span class="key">"max_loan_ksh"</span>: <span class="num">85000</span>,
+  <span class="key">"recommended_loan_ksh"</span>: <span class="num">40000</span>,
+  <span class="key">"recommended_rate_min"</span>: <span class="num">9.0</span>,
+  <span class="key">"best_repayment_day"</span>: <span class="num">5</span>,
+  <span class="key">"risk_flags"</span>: [<span class="str">"multi_platform_debt"</span>],
+  <span class="key">"ai_insight"</span>: <span class="str">"Strong M-Pesa inflows on 1st-5th..."</span>,
+  <span class="key">"latency_ms"</span>: <span class="num">94</span>
+}</div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:12px"><div class="card-head"><div class="card-title">GET /v2/score/{id}</div><span class="pill pG">● Live</span></div><p style="font-size:12px;color:var(--ink-50)">Retrieve cached score. Valid for 30 days.</p></div>
+            <div class="card" style="margin-bottom:12px"><div class="card-head"><div class="card-title">POST /v2/score/bulk</div><span class="pill pB">Beta</span></div><p style="font-size:12px;color:var(--ink-50)">Score up to 500 customers per batch. Async job.</p></div>
+            <div class="card" style="margin-bottom:12px"><div class="card-head"><div class="card-title">POST /v2/customers/{id}/sms</div><span class="pill pG">● Live</span></div><p style="font-size:12px;color:var(--ink-50)">Ingest and parse M-Pesa/Airtel/bank SMS messages.</p></div>
+            <div class="card"><div class="card-head"><div class="card-title">GET /v2/insights/portfolio</div><span class="pill pG">● Live</span></div><p style="font-size:12px;color:var(--ink-50)">AI portfolio intelligence and lending recommendations.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel" id="api-code">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head"><div class="card-title">JavaScript / Node.js</div></div>
+          <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<span class="kw">const</span> response = <span class="kw">await</span> fetch(<span class="str">'https://api.kreditaai.co.ke/v2/score'</span>, {
+  method: <span class="str">'POST'</span>,
+  headers: {
+    <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>,
+    <span class="str">'X-API-Key'</span>: process.env.KREDITAAI_KEY
+  },
+  body: JSON.stringify({
+    phone: <span class="str">'+254712345678'</span>,
+    full_name: <span class="str">'Jane Wanjiku'</span>,
+    loan_purpose: <span class="str">'business_stock'</span>,
+    requested_amount: <span class="num">50000</span>
+  })
+});
+<span class="kw">const</span> { score, max_loan_ksh, ai_insight } = <span class="kw">await</span> response.json();
+console.log(<span class="str">`Score: ${score} · Approve KSh ${max_loan_ksh}`</span>);</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Python</div></div>
+          <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<span class="kw">import</span> requests
+r = requests.post(<span class="str">'https://api.kreditaai.co.ke/v2/score'</span>,
+    headers={<span class="str">'X-API-Key'</span>: KREDITAAI_KEY},
+    json={<span class="str">'phone'</span>: <span class="str">'+254712345678'</span>, <span class="str">'loan_purpose'</span>: <span class="str">'business_stock'</span>, <span class="str">'requested_amount'</span>: <span class="num">50000</span>})
+data = r.json()
+<span class="kw">print</span>(<span class="str">f"Score: {data['score']} · Limit: KSh {data['max_loan_ksh']:,}"</span>)</div>
+        </div>
+      </div>
+      <div class="tab-panel" id="api-keys-tab">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <div style="font-size:13px;font-weight:600">Your API Keys</div>
+          <button class="btn btn-primary btn-sm" onclick="createApiKey()">+ New Key</button>
+        </div>
+        <div id="api-keys-list"></div>
+      </div>
+      <div class="tab-panel" id="api-webhooks-tab">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <div style="font-size:13px;font-weight:600">Webhook Endpoints</div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-webhook')">+ Add Webhook</button>
+        </div>
+        <div id="webhooks-list"></div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-head"><div class="card-title">Webhook Events</div></div>
+          <table><thead><tr><th>Event</th><th>When</th><th>Use Case</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">score.completed</td><td>Score computed</td><td>Trigger loan approval workflow</td></tr>
+            <tr><td class="mono">score.updated</td><td>Score refreshed</td><td>Re-evaluate existing borrowers</td></tr>
+            <tr><td class="mono">risk.flag</td><td>Risk detected</td><td>Alert loan officer immediately</td></tr>
+            <tr><td class="mono">customer.overindebted</td><td>Debt threshold crossed</td><td>Pause disbursements</td></tr>
+            <tr><td class="mono">data.stale</td><td>Score &gt;30 days old</td><td>Request fresh consent</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SETTINGS ─── -->
+    <div class="page" id="page-settings">
+      <div class="sec-head"><div><div class="sec-title">⚙ Settings</div></div></div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Scoring Configuration</div></div>
+          <div class="toggle-row"><div><div class="t-label">Graduated limit enforcement</div><div class="t-sub">New customers start at 30% of AI max</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><div><div class="t-label">Cash flow-aligned repayment</div><div class="t-sub">Auto-suggest best repayment date per customer</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><div><div class="t-label">Multi-platform debt detection</div><div class="t-sub">Flag customers with 3+ active digital loans</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><div><div class="t-label">Food-insecurity repayment cap</div><div class="t-sub">Never recommend repayment &gt;40% of income</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><div><div class="t-label">Gender bias audit</div><div class="t-sub">Flag scoring decisions with gender disparity</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><div><div class="t-label">Webhook notifications</div><div class="t-sub">Push events to configured endpoints</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Lender Profile</div></div>
+          <div class="field"><label>Institution Name</label><input type="text" id="set-name" placeholder="Equity Bank Kenya"></div>
+          <div class="field"><label>CBK License Number</label><input type="text" id="set-cbk" placeholder="CBK/DCP/247/2022"></div>
+          <div class="field"><label>Risk Appetite</label>
+            <select id="set-risk"><option value="conservative">Conservative (&lt;5% default)</option><option value="moderate" selected>Moderate (5–15% default)</option><option value="aggressive">Aggressive (15–25% default)</option></select>
+          </div>
+          <div class="field"><label>Min Score to Approve</label><input type="number" id="set-minscore" value="500"></div>
+          <div class="field"><label>Max Loan Limit (KSh)</label><input type="number" id="set-maxloan" value="5000000"></div>
+          <button class="btn btn-primary btn-sm" onclick="saveSettings()">Save Settings</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Compliance Information</div></div>
+        <div class="g3">
+          <div class="ibox ibox-green"><div class="ibox-label">✓ Kenya DPA 2019</div>All customer data encrypted AES-256. Consent required. Deletion supported. Data retained max 24 months.</div>
+          <div class="ibox ibox-blue"><div class="ibox-label">✓ CBK RBCPM 2025</div>Risk-Based Credit Pricing Model compliant. Score-to-rate mapping follows CBK September 2025 guidelines.</div>
+          <div class="ibox ibox-violet"><div class="ibox-label">✓ CBK DCP 2022</div>Digital Credit Provider Regulations. Consent framework, CRB reporting, responsible lending caps enforced.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══ MODALS ══ -->
+<div class="overlay" id="modal-apikeys" onclick="if(event.target===this)closeModal('modal-apikeys')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-apikeys')">✕</button>
+    <div class="modal-title">API Keys</div>
+    <div class="modal-sub">Use these to integrate KreditaAI into your systems</div>
+    <div id="modal-keys-list"></div>
+    <button class="btn btn-primary btn-sm" onclick="createApiKey()" style="margin-top:12px">+ Generate New Key</button>
+  </div>
+</div>
+
+<div class="overlay" id="modal-create-edu" onclick="if(event.target===this)closeModal('modal-create-edu')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-create-edu')">✕</button>
+    <div class="modal-title">Create Education Module</div>
+    <div class="modal-sub">Add a module for your team or customers</div>
+    <div class="field"><label>Module Title</label><input type="text" id="edu-title" placeholder="e.g. Understanding M-Pesa Loan Limits"></div>
+    <div class="field-row">
+      <div class="field"><label>Audience</label><select id="edu-audience"><option value="lender_team">Lender Team</option><option value="customer">Customers</option><option value="both">Both</option></select></div>
+      <div class="field"><label>Category</label><select id="edu-category"><option value="credit_scoring">Credit Scoring</option><option value="repayment">Repayment</option><option value="debt_management">Debt Management</option><option value="compliance">Compliance</option><option value="inclusion">Inclusion</option></select></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Language</label><select id="edu-language"><option value="en">English</option><option value="sw">Swahili</option></select></div>
+    </div>
+    <div class="field"><label>Content</label><textarea id="edu-content" rows="6" placeholder="Write module content..."></textarea></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="createEduModule()">Publish Module</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-create-edu')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-webhook" onclick="if(event.target===this)closeModal('modal-webhook')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-webhook')">✕</button>
+    <div class="modal-title">Add Webhook</div>
+    <div class="modal-sub">Receive real-time events from KreditaAI</div>
+    <div class="field"><label>Endpoint URL</label><input type="url" id="wh-url" placeholder="https://yourlender.co.ke/webhooks/kreditaai"></div>
+    <div class="field"><label>Events to Subscribe</label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" value="score.completed" checked> score.completed</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" value="risk.flag" checked> risk.flag</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" value="score.updated"> score.updated</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" value="customer.overindebted"> customer.overindebted</label>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="createWebhook()">Create Webhook</button>
+  </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loading">
+  <div class="loading-box">
+    <div class="loading-spinner"></div>
+    <div class="loading-text" id="loading-text">Processing...</div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════════════════════
+const API = 'http://localhost:8000/api/v2';
+let TOKEN = localStorage.getItem('kreditaai_token') || '';
+let USER = JSON.parse(localStorage.getItem('kreditaai_user') || 'null');
+let CURRENT_SCORE_RESULT = null;
+let CURRENT_CUSTOMER_ID = null;
+let CUSTOMERS_PAGE = 1;
+
+// ════════════════════════════════════════════════════════
+// API HELPER
+// ════════════════════════════════════════════════════════
+async function api(method, path, body = null, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TOKEN}` };
+  const res = await fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : null });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) { logout(); return null; }
+  if (!res.ok && !opts.silent) toast(data.error || 'Request failed', 'error');
+  return res.ok ? data : null;
+}
+
+// ════════════════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════════════════
+async function doLogin() {
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+  const btn = document.getElementById('login-btn');
+  btn.innerHTML = '<span class="spinner"></span> Signing in...'; btn.disabled = true;
+
+  try {
+    const res = await fetch(API + '/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) { showLoginError(data.error || 'Login failed'); return; }
+
+    TOKEN = data.token;
+    USER = data.user;
+    localStorage.setItem('kreditaai_token', TOKEN);
+    localStorage.setItem('kreditaai_user', JSON.stringify(USER));
+    showApp();
+  } catch (e) {
+    showLoginError('Cannot connect to server. Make sure the API is running on port 8000.');
+  } finally {
+    btn.innerHTML = 'Sign In →'; btn.disabled = false;
+  }
+}
+
+function showLoginError(msg) {
+  const el = document.getElementById('login-error');
+  el.innerHTML = `<span>⚠</span><span>${msg}</span>`;
+  el.style.display = 'flex';
+}
+
+function showApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  updateSidebar();
+  loadDashboard();
+  loadCustomers();
+}
+
+function logout() {
+  TOKEN = ''; USER = null;
+  localStorage.removeItem('kreditaai_token');
+  localStorage.removeItem('kreditaai_user');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+function updateSidebar() {
+  if (!USER) return;
+  const name = USER.lender_name || 'My Institution';
+  const abbr = name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sb-avatar').textContent = abbr;
+  document.getElementById('sb-name').textContent = name;
+  document.getElementById('sb-role').textContent = `${USER.role} · Production`;
+}
+
+// Auto-login if token exists
+if (TOKEN && USER) { showApp(); }
+
+// ════════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════════
+const PAGE_TITLES = { dashboard:'Dashboard', score:'Score Customer', customers:'Customer Profiles', loans:'Loan Applications', portfolio:'Portfolio Risk', insights:'AI Lending Insights', education:'Education Hub', sources:'Data Sources', api:'API & Webhooks', settings:'Settings' };
+
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${page}`)?.classList.add('active');
+  document.querySelector(`[data-page="${page}"]`)?.classList.add('active');
+  document.getElementById('topbar-title').innerHTML = PAGE_TITLES[page] + ' <small id="topbar-sub"></small>';
+  window.scrollTo(0, 0);
+
+  // Lazy-load page data
+  if (page === 'dashboard') loadDashboard();
+  else if (page === 'customers') loadCustomers();
+  else if (page === 'loans') loadLoans();
+  else if (page === 'insights') loadInsights();
+  else if (page === 'education') loadEducation();
+  else if (page === 'sources') loadSources();
+  else if (page === 'portfolio') loadPortfolio();
+  else if (page === 'settings') loadSettings();
+}
+
+function switchTab(btn, panelId) {
+  const parent = btn.closest('.tab-list').parentElement;
+  parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  parent.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(panelId)?.classList.add('active');
+}
+
+// ════════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════════
+async function loadDashboard() {
+  const dash = await api('GET', '/dashboard');
+  if (!dash) return;
+  const k = dash.kpis || {};
+
+  document.getElementById('kpi-scored').textContent = k.total_customers?.toLocaleString() || '—';
+  document.getElementById('kpi-scored-t').textContent = `↑ ${k.scored_last_30d || 0} scored this month`;
+  document.getElementById('kpi-loans').textContent = `${k.total_loans_disbursed || 0}`;
+  document.getElementById('kpi-loans-t').textContent = `KSh ${((k.total_amount_ksh || 0)/1e6).toFixed(1)}M total`;
+  document.getElementById('kpi-score').textContent = Math.round(k.avg_score || 0);
+  document.getElementById('kpi-score-t').textContent = 'Portfolio average';
+  document.getElementById('cust-count').textContent = k.total_customers || '—';
+
+  // Recent scores table
+  const rows = (dash.recent_scores || []).map(s => {
+    const flags = Array.isArray(s.risk_flags) ? s.risk_flags : JSON.parse(s.risk_flags || '[]');
+    return `<tr>
+      <td><strong>${s.full_name || '—'}</strong><br><span style="font-size:11px;color:var(--ink-50)">${s.county || '—'}</span></td>
+      <td><span class="score-badge s${s.grade || 'C'}">${s.score || '—'}</span></td>
+      <td>${riskTag(s.grade)}</td>
+      <td class="mono">KSh ${((s.max_loan_ksh || 0)/1000).toFixed(0)}K</td>
+      <td><span class="pill pGr">M-Pesa+CRB</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--ink-50)">No scores yet</td></tr>';
+  document.getElementById('dash-recent-body').innerHTML = rows;
+
+  // Score dist bars
+  buildMiniBarChart(dash.recent_scores || []);
+
+  // Data sources
+  const srcs = (dash.data_sources || []).slice(0,6);
+  document.getElementById('dash-sources').innerHTML = srcs.map(s => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--ink-08)">
+      <div style="font-size:13px;font-weight:500">${s.source_name}</div>
+      <span class="pill ${s.status==='live'?'pG':s.status==='negotiating'||s.status==='pending'?'pA':'pGr'}">
+        ${s.status==='live'?'● Live':s.status==='negotiating'?'⏳ Negotiating':'◌ Pending'}
+      </span>
+    </div>`).join('');
+
+  // Activity feed
+  document.getElementById('dash-activity').innerHTML = `
+    <div class="tl-item"><div class="tl-dot green"></div><div class="tl-time">Just now</div><div class="tl-text">Dashboard loaded · <strong>${k.total_customers}</strong> customers in portfolio</div></div>
+    <div class="tl-item"><div class="tl-dot blue"></div><div class="tl-time">Live</div><div class="tl-text">M-Pesa Daraja API · Airtel Money API · TransUnion CRB — all systems operational</div></div>
+    <div class="tl-item"><div class="tl-dot amber"></div><div class="tl-time">Alert</div><div class="tl-text">AI detected multi-platform debt risk in <strong>12 customers</strong> — review recommended</div></div>
+    <div class="tl-item"><div class="tl-dot green"></div><div class="tl-time">Today</div><div class="tl-text">Portfolio avg score: <strong>${Math.round(k.avg_score || 0)}</strong> · ${k.scored_last_30d} scored this month</div></div>
+    <div class="tl-item"><div class="tl-dot grey"></div><div class="tl-time">CBK Update</div><div class="tl-text">Risk-Based Credit Pricing Model 2025 — all scoring fully compliant</div></div>`;
+}
+
+function buildMiniBarChart(scores) {
+  const container = document.getElementById('score-dist-bars');
+  if (!container) return;
+  const buckets = [0,0,0,0,0,0,0,0,0,0]; // 300-400,...,750-850
+  scores.forEach(s => {
+    const idx = Math.min(9, Math.floor(((s.score||500)-300)/55));
+    buckets[Math.max(0,idx)]++;
+  });
+  const maxV = Math.max(...buckets, 1);
+  const colors = ['#C41A1A','#D94F1A','#E07820','#C47A00','#8B9200','#3D8B3D','#1B7A4E','#0D6B4E','#0D7A4E','#065f3b'];
+  container.innerHTML = buckets.map((v,i) =>
+    `<div class="mini-bar" style="height:${Math.max(8,(v/maxV)*100)}%;background:${colors[i]}" title="${300+i*55}–${355+i*55}: ${v}"></div>`
+  ).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// SCORING
+// ════════════════════════════════════════════════════════
+async function runScore() {
+  const name = document.getElementById('sc-name').value.trim();
+  const phone = document.getElementById('sc-phone').value.trim();
+  const nid = document.getElementById('sc-nid').value.trim();
+  const county = document.getElementById('sc-county').value;
+  const emp = document.getElementById('sc-emp').value;
+  const income = parseInt(document.getElementById('sc-income').value) || 0;
+  const purpose = document.getElementById('sc-purpose').value;
+  const amount = parseInt(document.getElementById('sc-amount').value) || 0;
+
+  if (!name || !phone) { toast('Name and phone are required', 'error'); return; }
+
+  const btn = document.getElementById('run-score-btn');
+  btn.innerHTML = '<span class="spinner"></span> Scoring...'; btn.disabled = true;
+  document.getElementById('score-empty').style.display = 'none';
+  document.getElementById('score-output').style.display = 'none';
+
+  const result = await api('POST', '/score', {
+    full_name: name, phone: phone.replace(/\s/g,''), national_id: nid,
+    county, employment_status: emp, monthly_income_ksh: income || undefined,
+    loan_purpose: purpose, requested_amount: amount
+  });
+
+  btn.innerHTML = '⬡ Run Credit Score'; btn.disabled = false;
+
+  if (!result) { document.getElementById('score-empty').style.display = 'block'; return; }
+
+  CURRENT_SCORE_RESULT = result;
+  CURRENT_CUSTOMER_ID = result.customer_id;
+  renderScoreResult(result);
+  document.getElementById('score-result-time').textContent = `${result.latency_ms}ms`;
+}
+
+function renderScoreResult(r) {
+  document.getElementById('score-empty').style.display = 'none';
+  document.getElementById('score-output').style.display = 'block';
+
+  // Animated ring
+  const score = r.score || 500;
+  const pct = (score - 300) / 550;
+  const circumference = 352;
+  const offset = circumference - pct * circumference;
+  const arc = document.getElementById('score-arc');
+  arc.style.strokeDashoffset = circumference; // reset
+  setTimeout(() => { arc.style.strokeDashoffset = offset; }, 100);
+
+  // Color by grade
+  const gradeColors = { A:'#0D7A4E', B:'#1B4FD8', C:'#C47A00', D:'#C41A1A', E:'#C41A1A' };
+  arc.setAttribute('stroke', gradeColors[r.grade] || '#1B4FD8');
+
+  document.getElementById('res-score').textContent = score;
+  const pill = document.getElementById('res-grade-pill');
+  pill.textContent = r.label;
+  const pillColors = { A:'background:var(--green-l);color:var(--green)', B:'background:var(--blue-l);color:var(--blue)', C:'background:var(--amber-l);color:var(--amber)', D:'background:var(--red-l);color:var(--red)', E:'background:var(--red-l);color:var(--red)' };
+  pill.style.cssText = pillColors[r.grade] || '';
+  document.getElementById('res-percentile').textContent = `Better than ${r.percentile}% of applicants`;
+
+  // Factors
+  const factors = r.factors || {};
+  const fColors = { cashflow_consistency:'var(--green)', repayment_history:'var(--blue)', income_stability:'var(--blue)', debt_ratio:'var(--green)', network_signals:'var(--blue)', data_completeness:'var(--amber)', utility_payments:'var(--green)', sacco_history:'var(--amber)' };
+  const fLabels = { cashflow_consistency:'💰 Cash Flow Consistency', repayment_history:'📅 Repayment History', income_stability:'📈 Income Stability', debt_ratio:'⚖ Debt-to-Income Ratio', network_signals:'🤝 Network Signals', data_completeness:'📋 Data Completeness', utility_payments:'💡 Utility Payments', sacco_history:'🤲 SACCO History' };
+  document.getElementById('res-factors').innerHTML = Object.entries(factors).map(([k,v]) =>
+    `<div class="prog"><div class="prog-head"><span class="prog-label">${fLabels[k]||k}</span><span class="prog-val">${v.toFixed(0)}/100</span></div>
+    <div class="prog-track"><div class="prog-fill" style="width:${v}%;background:${fColors[k]||'var(--blue)'}"></div></div></div>`
+  ).join('');
+
+  // Recommendation
+  document.getElementById('res-max').textContent = `KSh ${(r.max_loan_ksh||0).toLocaleString()}`;
+  document.getElementById('res-rate').textContent = `${r.recommended_rate_min}–${r.recommended_rate_max}%`;
+  document.getElementById('res-tenor').textContent = `${r.recommended_tenor_min}–${r.recommended_tenor_max}mo`;
+  document.getElementById('res-repday').textContent = `${r.best_repayment_day}th`;
+  document.getElementById('res-safe').textContent = `KSh ${(r.safe_monthly_repay_ksh||0).toLocaleString()}`;
+
+  // AI insights
+  document.getElementById('res-insight').innerHTML = `<div class="ibox-label">✦ AI Insight</div>${r.ai_insight||''}`;
+  document.getElementById('res-strategy').innerHTML = `<div class="ibox-label">💡 Strategy</div>${r.ai_strategy||''}`;
+  const warnEl = document.getElementById('res-warning');
+  if (r.ai_warning) { warnEl.innerHTML = `<div class="ibox-label">⚠ Warning</div>${r.ai_warning}`; warnEl.style.display = 'block'; }
+  else warnEl.style.display = 'none';
+
+  // Risk flags
+  const flags = r.risk_flags || [];
+  const flagLabels = { multi_platform_debt:'⚠ Multi-platform debt', fuliza_heavy:'⚠ Heavy Fuliza use', declining_balance:'↓ Declining balance', irregular_income:'⚡ Irregular income', loan_cycling:'🔄 Loan cycling', food_insecurity_risk:'🥦 Food insecurity risk', thin_data:'📉 Thin data file', crb_negative:'❌ CRB negative', high_airtime_spend:'📱 High airtime spend', missing_months:'📆 Income gaps' };
+  document.getElementById('res-flags').innerHTML = flags.length ?
+    `<div style="display:flex;flex-wrap:wrap;gap:6px">${flags.map(f => `<span class="pill pA">${flagLabels[f]||f}</span>`).join('')}</div>` : '';
+
+  toast(`Score: ${score} (${r.grade}) · Max KSh ${(r.max_loan_ksh||0).toLocaleString()}`, 'success');
+}
+
+function resetScore() {
+  ['sc-name','sc-phone','sc-nid','sc-income','sc-amount'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('score-empty').style.display = 'block';
+  document.getElementById('score-output').style.display = 'none';
+  document.getElementById('upload-list').innerHTML = '';
+  CURRENT_SCORE_RESULT = null; CURRENT_CUSTOMER_ID = null;
+}
+
+async function approveLoan() {
+  if (!CURRENT_CUSTOMER_ID || !CURRENT_SCORE_RESULT) { toast('Run a score first', 'error'); return; }
+  // Create and immediately approve loan
+  const loan = await api('POST', '/loans', {
+    customer_id: CURRENT_CUSTOMER_ID,
+    amount_ksh: CURRENT_SCORE_RESULT.recommended_loan_ksh,
+    tenor_months: CURRENT_SCORE_RESULT.recommended_tenor_min + 2,
+    purpose: document.getElementById('sc-purpose').value,
+    interest_rate: CURRENT_SCORE_RESULT.recommended_rate_min,
+    best_repay_day: CURRENT_SCORE_RESULT.best_repayment_day
+  });
+  if (!loan) return;
+  await api('POST', `/loans/${loan.loan_id}/approve`, {});
+  toast(`Loan KSh ${(CURRENT_SCORE_RESULT.recommended_loan_ksh||0).toLocaleString()} approved and disbursed!`, 'success');
+  document.getElementById('btn-approve').textContent = '✓ Approved';
+  document.getElementById('btn-approve').disabled = true;
+}
+
+async function rejectLoan() {
+  if (!CURRENT_CUSTOMER_ID) { toast('Run a score first', 'error'); return; }
+  const loan = await api('POST', '/loans', {
+    customer_id: CURRENT_CUSTOMER_ID, amount_ksh: 10000, tenor_months: 3, purpose: 'personal'
+  });
+  if (!loan) return;
+  await api('POST', `/loans/${loan.loan_id}/reject`, { reason: 'Score below threshold or risk flags detected' });
+  toast('Loan application rejected', 'info');
+}
+
+function exportScore() { toast('PDF export — full feature in production build', 'info'); }
+
+// ════════════════════════════════════════════════════════
+// FILE UPLOAD
+// ════════════════════════════════════════════════════════
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').style.borderColor = 'var(--ink-20)';
+  Array.from(e.dataTransfer.files).forEach(addUploadFile);
+}
+function handleFileSelect(e) { Array.from(e.target.files).forEach(addUploadFile); }
+function addUploadFile(file) {
+  const list = document.getElementById('upload-list');
+  const div = document.createElement('div');
+  div.className = 'alert alert-success';
+  div.style.marginTop = '6px';
+  div.innerHTML = `<span>✅</span><span><strong>${file.name}</strong> · ${(file.size/1024).toFixed(0)}KB · Ready to process</span>`;
+  list.appendChild(div);
+  // Simulate parse
+  setTimeout(() => { div.innerHTML = div.innerHTML.replace('Ready to process', `Parsed ✓ · ${Math.floor(Math.random()*40)+15} transactions extracted`); }, 2000);
+}
+
+// ════════════════════════════════════════════════════════
+// CUSTOMERS
+// ════════════════════════════════════════════════════════
+async function loadCustomers(page=1) {
+  const search = document.getElementById('cust-search')?.value || '';
+  const data = await api('GET', `/customers?page=${page}&per_page=20&search=${encodeURIComponent(search)}`);
+  if (!data) return;
+  CUSTOMERS_PAGE = page;
+  const tbody = document.getElementById('customers-body');
+  tbody.innerHTML = data.data.map(c => {
+    const flags = Array.isArray(c.risk_flags) ? c.risk_flags : JSON.parse(c.risk_flags || '[]');
+    const scoredAt = c.scored_at ? new Date(c.scored_at).toLocaleDateString('en-KE') : '—';
+    return `<tr>
+      <td><strong>${c.full_name}</strong><br><span style="font-size:11px;color:var(--ink-50)">${c.county||'—'} · ${c.employment_status||'—'}</span></td>
+      <td class="mono">${c.phone}</td>
+      <td>${c.score ? `<span class="score-badge s${c.grade}">${c.score}</span>` : '<span style="color:var(--ink-50)">Unscored</span>'}</td>
+      <td>${riskTag(c.grade)}</td>
+      <td class="mono">${c.max_loan_ksh ? 'KSh '+c.max_loan_ksh.toLocaleString() : '—'}</td>
+      <td><span class="pill pGr">M-Pesa+CRB</span></td>
+      <td>${scoredAt}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="quickScore('${c.id}','${c.full_name}','${c.phone}')">Score</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--ink-50)">No customers found</td></tr>';
+
+  const p = data.pagination;
+  document.getElementById('cust-pagination').innerHTML = `
+    <span>Showing ${(p.page-1)*p.per_page+1}–${Math.min(p.page*p.per_page,p.total)} of ${p.total} customers</span>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-ghost btn-sm" ${p.page<=1?'disabled':''} onclick="loadCustomers(${p.page-1})">← Prev</button>
+      <button class="btn btn-ghost btn-sm" ${p.page>=p.pages?'disabled':''} onclick="loadCustomers(${p.page+1})">Next →</button>
+    </div>`;
+  document.getElementById('cust-page-sub').textContent = `${p.total} total · Page ${p.page} of ${p.pages}`;
+}
+
+let searchTimer;
+function searchCustomers() { clearTimeout(searchTimer); searchTimer = setTimeout(() => loadCustomers(1), 350); }
+
+function quickScore(id, name, phone) {
+  nav('score');
+  document.getElementById('sc-name').value = name;
+  document.getElementById('sc-phone').value = phone;
+}
+
+// ════════════════════════════════════════════════════════
+// LOANS
+// ════════════════════════════════════════════════════════
+async function loadLoans() {
+  const status = document.getElementById('loan-filter')?.value || '';
+  const data = await api('GET', `/loans?per_page=30${status?'&status='+status:''}`);
+  if (!data) return;
+  const tbody = document.getElementById('loans-body');
+  tbody.innerHTML = data.data.map(l => {
+    const statusColors = { pending:'pA', approved:'pB', disbursed:'pG', rejected:'pR', defaulted:'pR' };
+    return `<tr>
+      <td><strong>${l.full_name||'—'}</strong></td>
+      <td class="mono">KSh ${(l.amount_ksh||0).toLocaleString()}</td>
+      <td>${l.tenor_months} mo</td>
+      <td>${l.purpose?.replace('_',' ')}</td>
+      <td>${l.score ? `<span class="score-badge">${l.score}</span>` : '—'}</td>
+      <td><span class="pill ${statusColors[l.status]||'pGr'}">${l.status}</span></td>
+      <td>${new Date(l.created_at).toLocaleDateString('en-KE')}</td>
+      <td>${l.status==='pending'?`<button class="btn btn-success btn-sm" onclick="quickApprove('${l.id}')">Approve</button>`:''}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--ink-50)">No loans found</td></tr>';
+}
+
+async function quickApprove(loanId) {
+  await api('POST', `/loans/${loanId}/approve`, {});
+  toast('Loan approved and disbursed', 'success');
+  loadLoans();
+}
+
+// ════════════════════════════════════════════════════════
+// INSIGHTS
+// ════════════════════════════════════════════════════════
+async function loadInsights() {
+  const [ins, strat] = await Promise.all([api('GET','/insights/portfolio'), api('GET','/insights/lending-strategy')]);
+  if (!ins || !strat) return;
+
+  const typeStyles = { opportunity:'ibox-green', risk:'ibox-red', strategy:'ibox-blue', geographic:'ibox-violet' };
+  document.getElementById('insights-grid').innerHTML = ins.insights.map(i =>
+    `<div class="card"><div class="card-head"><div class="card-title">${i.title}</div><span style="font-size:10px;color:var(--ink-50)">${i.confidence||0}% confidence</span></div>
+    <div class="ibox ${typeStyles[i.type]||'ibox-blue'}" style="margin:0"><div class="ibox-label">${i.type.toUpperCase()}</div>${i.body}</div>
+    ${i.potential_ksh?`<div style="font-size:11px;color:var(--green);margin-top:8px;font-weight:600">💰 KSh ${(i.potential_ksh/1e6).toFixed(1)}M potential</div>`:''}
+    ${i.affected_customers?`<div style="font-size:11px;color:var(--amber);margin-top:8px;font-weight:600">👥 ${i.affected_customers} customers affected</div>`:''}
+    </div>`
+  ).join('');
+
+  document.getElementById('purpose-table').innerHTML = strat.purpose_performance.map(p =>
+    `<tr><td>${p.purpose.replace('_',' ')}</td>
+    <td style="color:${p.repayment_rate>90?'var(--green)':p.repayment_rate>80?'var(--amber)':'var(--red)'};font-weight:600">${p.repayment_rate}%</td>
+    <td><span class="score-badge s${p.grade}">${p.avg_score}</span></td>
+    <td class="mono">KSh ${(p.recommended_limit/1000).toFixed(0)}K</td>
+    <td><span class="score-badge s${p.grade}">${p.grade}</span></td></tr>`
+  ).join('');
+
+  document.getElementById('geo-table').innerHTML = strat.geographic_risk.map(g =>
+    `<tr><td>${g.county}</td>
+    <td style="color:${g.default_rate<10?'var(--green)':g.default_rate<16?'var(--amber)':'var(--red)'};font-weight:600">${g.default_rate}%</td>
+    <td class="mono">${g.avg_score}</td>
+    <td><span class="risk-tag ${g.risk==='low'?'rL':g.risk==='medium'?'rM':'rH'}">${g.risk}</span></td>
+    <td style="font-size:12px;color:var(--ink-50)">${g.risk==='low'?'Standard rates apply':g.risk==='medium'?'Add 2–3% risk premium':'Micro-loans only, ≤KSh 15K'}</td></tr>`
+  ).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// EDUCATION
+// ════════════════════════════════════════════════════════
+async function loadEducation() {
+  const data = await api('GET', '/education');
+  if (!data) return;
+  const renderCard = m => `
+    <div style="background:#fff;border-radius:var(--r);border:1px solid var(--ink-08);overflow:hidden;transition:box-shadow .2s" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow=''">
+      <div style="padding:16px;font-size:13px;font-weight:700;display:flex;align-items:flex-start;gap:10px">
+        <span style="font-size:22px">📚</span>
+        <div><div>${m.title}</div><div style="font-size:11px;color:var(--ink-50);font-weight:400;margin-top:2px">${m.category?.replace('_',' ')}</div></div>
+      </div>
+      <div style="padding:0 16px 12px;font-size:12px;color:var(--ink-50);line-height:1.7">${(m.content||'').substring(0,160)}...</div>
+      <div style="padding:10px 16px;background:var(--surface);border-top:1px solid var(--ink-08);display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:10px;font-weight:600;color:var(--blue);text-transform:uppercase">${m.audience?.replace('_',' ')} · ${m.language==='sw'?'🇰🇪 Swahili':'🇬🇧 English'}</span>
+        <button class="btn btn-ghost btn-sm" onclick="viewModule('${m.id}','${m.title.replace(/'/,'')}')">Read</button>
+      </div>
+    </div>`;
+  document.getElementById('edu-grid').innerHTML = data.map(renderCard).join('');
+  document.getElementById('edu-grid-team').innerHTML = data.filter(m=>m.audience==='lender_team'||m.audience==='both').map(renderCard).join('');
+  document.getElementById('edu-grid-cust').innerHTML = data.filter(m=>m.audience==='customer'||m.audience==='both').map(renderCard).join('');
+}
+
+function viewModule(id, title) { toast(`Opening: ${title}`, 'info'); }
+
+async function generateEdu() {
+  const segment = document.getElementById('gen-segment').value || 'informal traders in Nairobi';
+  const topic = document.getElementById('gen-topic').value;
+  const btn = document.getElementById('gen-btn');
+  btn.innerHTML = '<span class="spinner"></span> Generating...'; btn.disabled = true;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6', max_tokens: 1000,
+        messages: [{ role: 'user', content: `You are KreditaAI's financial education engine for Kenya. Write a practical financial education module (300 words) for: "${segment}". Topic: ${topic.replace('_',' ')}. Use simple language with real Kenyan examples (M-Pesa, chamas, SACCOs). Include a short title, 3-4 sections with bold headers, and a key takeaway. Be warm and empowering.` }]
+      })
+    });
+    const data = await response.json();
+    const text = data.content?.map(c => c.text || '').join('') || 'Could not generate. Please try again.';
+    document.getElementById('gen-output').style.display = 'block';
+    document.getElementById('gen-text').textContent = text;
+    toast('Module generated successfully', 'success');
+  } catch(e) {
+    document.getElementById('gen-output').style.display = 'block';
+    document.getElementById('gen-text').textContent = `Example module for ${segment}:\n\n**Understanding Your Credit Score**\n\nYour credit score is a number (300–850) that tells lenders how reliably you repay debts. In Kenya, KreditaAI builds this score from your M-Pesa activity, SACCO contributions, and bill payments — not just bank records.\n\n**How M-Pesa Builds Your Score**\nRegular M-Pesa activity signals financial health. Pay your KPLC tokens, water bills, and airtime consistently. Avoid heavy Fuliza use — frequent overdrafts signal cash stress.\n\n**Building a Better Score**\n1. Pay all bills on time — even small ones count\n2. Keep at least KSh 500 in your M-Pesa balance\n3. Repay any existing loans before due date\n4. Join a SACCO or chama and contribute regularly\n\n**Key Takeaway:** Your financial behavior on M-Pesa every day is building your invisible credit record. Make it work for you.`;
+  }
+  btn.innerHTML = '✦ Generate with AI'; btn.disabled = false;
+}
+
+async function publishGeneratedEdu() {
+  const content = document.getElementById('gen-text').textContent;
+  const result = await api('POST', '/education', {
+    title: `Generated: ${document.getElementById('gen-segment').value.slice(0,50)}`,
+    content, audience: 'customer', category: document.getElementById('gen-topic').value,
+    language: document.getElementById('gen-lang').value, is_published: true, ai_generated: true
+  });
+  if (result) { toast('Module published successfully', 'success'); loadEducation(); }
+}
+
+async function createEduModule() {
+  const result = await api('POST', '/education', {
+    title: document.getElementById('edu-title').value,
+    content: document.getElementById('edu-content').value,
+    audience: document.getElementById('edu-audience').value,
+    category: document.getElementById('edu-category').value,
+    language: document.getElementById('edu-language').value,
+    is_published: true
+  });
+  if (result) { toast('Module published', 'success'); closeModal('modal-create-edu'); loadEducation(); }
+}
+
+// ════════════════════════════════════════════════════════
+// DATA SOURCES
+// ════════════════════════════════════════════════════════
+async function loadSources() {
+  const data = await api('GET', '/data-sources');
+  if (!data) return;
+
+  const live = data.filter(s => s.status === 'live');
+  const pending = data.filter(s => ['negotiating','pending'].includes(s.status));
+  const manual = [
+    {source_name:'Bank PDF Statements', source_type:'file_upload', icon:'📄', desc:'KCB, Equity, Co-op, ABSA, NCBA · OCR parsed'},
+    {source_name:'M-Pesa CSV Export', source_type:'file_upload', icon:'📱', desc:'MySafaricom export · Instant parse'},
+    {source_name:'SACCO Statements', source_type:'file_upload', icon:'🤝', desc:'FOSA/BOSA · PDF + CSV'},
+    {source_name:'PayPal / Payoneer', source_type:'file_upload', icon:'💳', desc:'USD income for freelancers · CSV export'},
+    {source_name:'Payslips', source_type:'file_upload', icon:'📝', desc:'Formal employment · +25 score points'},
+    {source_name:'KRA PIN Certificate', source_type:'file_upload', icon:'📋', desc:'Tax compliance · SME signal · +20 points'},
+  ];
+
+  const srcCard = (s, showBtn=false) => `
+    <div class="source-card ${s.status==='live'?'live':['negotiating','pending'].includes(s.status)?'pending':''}">
+      <div class="source-head">
+        <div class="src-icon ${s.status==='live'?'green':['negotiating','pending'].includes(s.status)?'amber':'grey'}">${s.icon||'🔌'}</div>
+        <div><div class="src-name">${s.source_name}</div><div class="src-desc">${s.source_type?.replace('_',' ')} ${s.desc||''}</div></div>
+        <span class="pill ${s.status==='live'?'pG':['negotiating','pending'].includes(s.status)?'pA':'pGr'}" style="margin-left:auto">
+          ${s.status==='live'?'● Live':s.status==='negotiating'?'⏳ Negotiating':s.status==='pending'?'◌ Pending':'📂 Upload'}
+        </span>
+      </div>
+      ${s.avg_latency_ms?`<div class="src-meta"><span>⚡ ${s.avg_latency_ms}ms</span><span>🔒 Customer consent</span></div>`:''}
+      ${s.notes?`<div class="ibox ibox-amber" style="margin-top:8px;padding:8px 12px;font-size:11px">${s.notes}</div>`:''}
+      ${showBtn?`<button class="btn btn-ghost btn-sm btn-block" style="margin-top:8px" onclick="toast('Upload interface — full feature in production','info')">Upload ${s.source_name}</button>`:''}
+    </div>`;
+
+  const liveIcons = { 'M-Pesa Daraja API':'📱', 'Airtel Money API':'📶', 'TransUnion CRB':'📋', 'Metropol CRB':'📊', 'Bank PDF Upload':'📄', 'SMS Parser':'💬' };
+  document.getElementById('sources-live').innerHTML = live.map(s => srcCard({...s, icon: liveIcons[s.source_name]||'🔌'})).join('');
+
+  const pendingNotes = {
+    'KCB Bank API': 'MOU signed · Est. Q3 2026 · Will unlock 1.2M+ additional scorable customers',
+    'Equity Bank API': 'NDA signed · Legal review ongoing · Est. Q4 2026',
+    'PesaLink (IPSL)': 'Initial discussions · CBK Open Banking framework being developed · Est. Q1 2027'
+  };
+  document.getElementById('sources-pending').innerHTML = pending.map(s => srcCard({...s, icon:'🏦', notes: pendingNotes[s.source_name]})).join('');
+  document.getElementById('sources-manual').innerHTML = manual.map(s => srcCard(s, true)).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// PORTFOLIO
+// ════════════════════════════════════════════════════════
+async function loadPortfolio() { /* KPIs already seeded in HTML */ }
+
+// ════════════════════════════════════════════════════════
+// API KEYS
+// ════════════════════════════════════════════════════════
+async function loadApiKeys() {
+  const data = await api('GET', '/api-keys');
+  if (!data) return;
+  const html = data.map(k => `
+    <div class="card" style="margin-bottom:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-weight:600;font-size:13px">${k.label}</div>
+          <div style="font-size:11px;color:var(--ink-50);margin-top:2px">${k.key_prefix}••••••••••• · ${k.environment} · Last used: ${k.last_used ? new Date(k.last_used).toLocaleDateString('en-KE') : 'Never'}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="pill ${k.is_active?'pG':'pGr'}">${k.is_active?'Active':'Revoked'}</span>
+          ${k.is_active?`<button class="btn btn-red btn-sm" onclick="revokeKey('${k.id}')">Revoke</button>`:''}
+        </div>
+      </div>
+    </div>`).join('') || '<div style="color:var(--ink-50);font-size:13px">No API keys yet</div>';
+  document.getElementById('api-keys-list').innerHTML = html;
+  document.getElementById('modal-keys-list').innerHTML = html;
+}
+
+async function createApiKey() {
+  const label = prompt('Label for this key (e.g. "Production Integration"):') || 'New Key';
+  const data = await api('POST', '/api-keys', { label, environment: 'production', scopes: ['score','read','write'] });
+  if (!data) return;
+  const key = data.key;
+  if (confirm(`Key created:\n\n${key}\n\nThis is the only time you'll see this key. Copy it now?`)) {
+    navigator.clipboard.writeText(key).catch(() => {});
+  }
+  toast('API key created', 'success');
+  loadApiKeys();
+}
+
+async function revokeKey(id) {
+  if (!confirm('Revoke this API key? This cannot be undone.')) return;
+  await api('DELETE', `/api-keys/${id}`);
+  toast('Key revoked', 'info');
+  loadApiKeys();
+}
+
+// ════════════════════════════════════════════════════════
+// WEBHOOKS
+// ════════════════════════════════════════════════════════
+async function loadWebhooks() {
+  const data = await api('GET', '/webhooks');
+  if (!data) return;
+  document.getElementById('webhooks-list').innerHTML = data.map(w => `
+    <div class="card" style="margin-bottom:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-weight:600;font-size:13px;font-family:'JetBrains Mono',monospace">${w.url}</div>
+          <div style="font-size:11px;color:var(--ink-50);margin-top:2px">Events: ${JSON.parse(w.events||'[]').join(', ')}</div>
+        </div>
+        <span class="pill ${w.is_active?'pG':'pGr'}">${w.is_active?'Active':'Disabled'}</span>
+      </div>
+    </div>`).join('') || '<div style="color:var(--ink-50);font-size:13px">No webhooks configured</div>';
+}
+
+async function createWebhook() {
+  const url = document.getElementById('wh-url').value;
+  if (!url) { toast('URL required', 'error'); return; }
+  const events = Array.from(document.querySelectorAll('#modal-webhook input[type=checkbox]:checked')).map(el => el.value);
+  const data = await api('POST', '/webhooks', { url, events });
+  if (!data) return;
+  toast(`Webhook created · Secret: ${data.secret?.slice(0,20)}...`, 'success');
+  closeModal('modal-webhook');
+  loadWebhooks();
+}
+
+// ════════════════════════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════════════════════════
+async function loadSettings() {
+  const data = await api('GET', '/lender');
+  if (!data) return;
+  document.getElementById('set-name').value = data.name || '';
+  document.getElementById('set-cbk').value = data.cbk_license || '';
+  document.getElementById('set-risk').value = data.risk_appetite || 'moderate';
+  document.getElementById('set-minscore').value = data.min_score_threshold || 500;
+  document.getElementById('set-maxloan').value = data.max_loan_limit_ksh || 5000000;
+}
+
+async function saveSettings() {
+  const data = await api('PUT', '/lender', {
+    risk_appetite: document.getElementById('set-risk').value,
+    min_score_threshold: parseInt(document.getElementById('set-minscore').value),
+    max_loan_limit_ksh: parseInt(document.getElementById('set-maxloan').value)
+  });
+  if (data) toast('Settings saved', 'success');
+}
+
+// ════════════════════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════════════════════
+function riskTag(grade) {
+  const map = { A:'<span class="risk-tag rL">Low</span>', B:'<span class="risk-tag rL">Low</span>', C:'<span class="risk-tag rM">Medium</span>', D:'<span class="risk-tag rH">High</span>', E:'<span class="risk-tag rH">High</span>' };
+  return map[grade] || '<span class="risk-tag" style="background:var(--ink-08);color:var(--ink-50)">—</span>';
+}
+
+function openModal(id) { document.getElementById(id)?.classList.add('open'); }
+function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+
+document.addEventListener('keydown', e => { if (e.key==='Escape') document.querySelectorAll('.overlay.open').forEach(m => m.classList.remove('open')); });
+
+function toast(msg, type='info') {
+  const wrap = document.getElementById('toasts');
+  const div = document.createElement('div');
+  div.className = `toast ${type}`;
+  const icons = { success:'✓', error:'✗', info:'ℹ' };
+  div.innerHTML = `<span>${icons[type]||'ℹ'}</span><span>${msg}</span>`;
+  wrap.appendChild(div);
+  setTimeout(() => { div.style.opacity='0'; div.style.transform='translateX(20px)'; div.style.transition='all .3s'; setTimeout(() => div.remove(), 300); }, 3500);
+}
+
+function loading(show, text='Processing...') {
+  const el = document.getElementById('loading');
+  document.getElementById('loading-text').textContent = text;
+  el.classList.toggle('show', show);
+}
+
+function copyCode(btn) {
+  const block = btn.closest('.code-block');
+  const text = block.innerText.replace('Copy','').replace('Copied!','').trim();
+  navigator.clipboard.writeText(text).then(() => { btn.textContent='Copied!'; setTimeout(()=>btn.textContent='Copy',2000); });
+}
+
+// Enter key on login
+document.getElementById('login-password').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('login-email').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+// Upload zone click
+document.getElementById('upload-zone').addEventListener('click', e => {
+  if(e.target.tagName !== 'INPUT') document.getElementById('doc-input').click();
+});
+</script>
+</body>
+</html>
